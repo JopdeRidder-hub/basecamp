@@ -45,6 +45,18 @@ class TestDemandEndpoints:
             assert forecast["current_demand"] >= 0
             assert forecast["forecasted_demand"] >= 0
 
+    def test_demand_forecast_cost_and_lead_time(self, client):
+        """Test that every forecast has a positive unit cost and lead time,
+        which the Restocking tab needs to price and schedule orders."""
+        response = client.get("/api/demand")
+        data = response.json()
+
+        for forecast in data:
+            assert isinstance(forecast["unit_cost"], (int, float))
+            assert isinstance(forecast["lead_time_days"], int)
+            assert forecast["unit_cost"] > 0
+            assert forecast["lead_time_days"] > 0
+
     def test_stable_demand_items_have_small_changes(self, client):
         """Test that items with 'stable' trend have less than 2% change."""
         response = client.get("/api/demand")
